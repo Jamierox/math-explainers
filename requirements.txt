@@ -1,0 +1,4 @@
+manim>=0.19
+numpy
+kokoro-onnx>=0.4
+soundfile

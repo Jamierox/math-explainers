@@ -1,0 +1,11 @@
+# render outputs
+media/
+*.mp4
+*.wav
+*.mp3
+# voice clip cache
+.voice_cache/
+# python
+__pycache__/
+*.pyc
+.venv/
