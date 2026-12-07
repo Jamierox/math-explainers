@@ -4,7 +4,8 @@ Short (under 5 min) 3Blue1Brown-style explainers about **the math hiding in ever
 
 | # | Video | Status |
 |---|-------|--------|
-| 01 | [How your phone shrinks a photo 10× (JPEG)](videos/01_jpeg/) | ✅ rendered (~4 min) |
+| 01 | [How your phone shrinks a photo 10× (JPEG)](videos/01_jpeg/) | ✅ 16:9, 4:00: [`renders/01_jpeg_v1_landscape.mp4`](renders/) |
+| 01s | [Your phone deletes 90% of every photo](videos/01_jpeg_short/): Shorts/Reels cut | ✅ 9:16, ~72 s, captions: [`renders/01_jpeg_v2_short.mp4`](renders/) |
 | … | 23 more in the [idea bank](IDEAS.md) | 💡 |
 
 ## Repo layout
@@ -20,7 +21,9 @@ videos/NN_topic/
   scene.py                the video, one Manim Scene class per section
   script.md               narration (generated, read-only)
   render.sh               render all sections and join them into final.mp4
+  captions.py             word-by-word burned-in captions for Shorts / Reels
 templates/new_video/      starting point for the next video
+renders/                  finished videos kept in the repo (force-added; *.mp4 is otherwise ignored)
 ```
 
 ## Setup (once)
@@ -54,6 +57,13 @@ with self.say("Each square becomes a number from 0 to 255.") as line:
     self.play(Indicate(grid[0]), run_time=line.remaining)
 ```
 `say()` synthesises the line, places the audio at the current time, and on exit waits until the line has finished. `line.duration`, `line.elapsed` and `line.remaining` let animations stretch to fit the voice.
+
+## Shorts / Reels (vertical)
+`videos/01_jpeg_short/` shows the vertical workflow:
+- Call `use_vertical()` (from `toolkit/style.py`) at the top of the scene file. The frame becomes 8 × 14.22 units, and the render is 1080×1920 with `./render.sh`.
+- Subclass `NarratedScene` with `captions = True` to get word-by-word captions synced to each `say()` line.
+- Keep visuals between `SAFE_TOP_Y` and `SAFE_BOTTOM_Y`, and left of `SAFE_RIGHT_X`. The YouTube/Instagram buttons and text cover the rest.
+- Aim for a hook in the first 2 s and something new every 5–8 s. End on an image that echoes the opening so the video loops.
 
 ## Making the next video
 1. Pick an idea from `IDEAS.md`.

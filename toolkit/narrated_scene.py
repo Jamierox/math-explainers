@@ -39,7 +39,8 @@ class Line:
 
 
 class NarratedScene(Scene):
-    gap = 0.35  # breathing room after each line
+    gap = 0.35        # breathing room after each line
+    captions = False  # burned-in word-by-word captions (for Shorts / Reels)
 
     def setup(self):
         apply_defaults()
@@ -54,8 +55,16 @@ class NarratedScene(Scene):
         else:
             dur = len(text.split()) / WORDS_PER_SEC
         line = Line(text, dur, self.time, self)
+        cap = None
+        if self.captions:
+            from .captions import CaptionTrack
+            cap = CaptionTrack(text, dur)
+            self.add_foreground_mobject(cap)
         yield line
         pad = self.gap if gap is None else gap
         left = line.duration + pad - line.elapsed
         if left > 1 / 60:
             self.wait(left)
+        if cap is not None:
+            self.remove_foreground_mobject(cap)
+            self.remove(cap)
