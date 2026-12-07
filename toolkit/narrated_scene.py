@@ -28,6 +28,7 @@ class Line:
     duration: float
     start: float
     scene: Scene
+    word_starts: list[float] | None = None  # when each word is spoken, from the line's start
 
     @property
     def elapsed(self) -> float:
@@ -49,19 +50,25 @@ class NarratedScene(Scene):
     @contextmanager
     def say(self, text: str, gap: float | None = None):
         text = " ".join(text.split())
+        starts = None
         if NARRATION_ON:
-            path, dur = synth(text)
-            self.add_sound(str(path))
+            clip = synth(text)
+            dur, starts = clip.duration, clip.word_starts
+            self.add_sound(str(clip.path))
         else:
             dur = len(text.split()) / WORDS_PER_SEC
-        line = Line(text, dur, self.time, self)
+        line = Line(text, dur, self.time, self, starts)
         cap = None
         if self.captions:
             from .captions import CaptionTrack
-            cap = CaptionTrack(text, dur)
+            t0 = self.time
+            cap = CaptionTrack(text, dur, starts, clock=lambda: self.time - t0)
             self.add_foreground_mobject(cap)
         yield line
         pad = self.gap if gap is None else gap
+        if os.environ.get("NARRATION_LOG"):
+            print(f"[line] {type(self).__name__} t={line.start:6.2f} speech={line.duration:5.2f} "
+                  f"block={line.elapsed:5.2f} overrun={line.elapsed - line.duration:+5.2f} | {text[:40]}")
         left = line.duration + pad - line.elapsed
         if left > 1 / 60:
             self.wait(left)

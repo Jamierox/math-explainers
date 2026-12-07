@@ -5,7 +5,7 @@ Short (under 5 min) 3Blue1Brown-style explainers about **the math hiding in ever
 | # | Video | Status |
 |---|-------|--------|
 | 01 | [How your phone shrinks a photo 10× (JPEG)](videos/01_jpeg/) | ✅ 16:9, 4:00: [`renders/01_jpeg_v1_landscape.mp4`](renders/) |
-| 01s | [Your phone deletes 90% of every photo](videos/01_jpeg_short/): Shorts/Reels cut | ✅ 9:16, ~72 s, captions: [`renders/01_jpeg_v2_short.mp4`](renders/) |
+| 01s | [Your phone deletes 90% of every photo](videos/01_jpeg_short/): Shorts/Reels cut | ✅ 9:16, ~76 s, synced captions: [`renders/01_jpeg_v5_short.mp4`](renders/) |
 | … | 23 more in the [idea bank](IDEAS.md) | 💡 |
 
 ## Repo layout
@@ -37,6 +37,8 @@ pip install -r requirements.txt
 mkdir -p ~/tts && cd ~/tts
 curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
 curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+# same voice with word timings (used for caption sync; preferred when present)
+curl -L -o kokoro-v1.0-timed.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx
 export KOKORO_DIR=~/tts
 ```
 
@@ -61,7 +63,9 @@ with self.say("Each square becomes a number from 0 to 255.") as line:
 ## Shorts / Reels (vertical)
 `videos/01_jpeg_short/` shows the vertical workflow:
 - Call `use_vertical()` (from `toolkit/style.py`) at the top of the scene file. The frame becomes 8 × 14.22 units, and the render is 1080×1920 with `./render.sh`.
-- Subclass `NarratedScene` with `captions = True` to get word-by-word captions synced to each `say()` line.
+- Subclass `NarratedScene` with `captions = True` to get word-by-word captions synced to each `say()` line. With the timed model, each word lights up when it is actually spoken; captions read the scene clock, so they never drift.
+- `NARRATION_LOG=1` prints, per line, the speech length and how long its animations ran (an overrun means dead air after the voice).
+- `render.sh` pads each section's audio to its video length before joining, so the voice can't slide ahead of the picture.
 - Keep visuals between `SAFE_TOP_Y` and `SAFE_BOTTOM_Y`, and left of `SAFE_RIGHT_X`. The YouTube/Instagram buttons and text cover the rest.
 - Aim for a hook in the first 2 s and something new every 5–8 s. End on an image that echoes the opening so the video loops.
 

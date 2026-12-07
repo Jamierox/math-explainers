@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 from manim import (
     DOWN, UP, LEFT, RIGHT, ORIGIN,
-    VGroup, Text, Square, RoundedRectangle, Line, Arrow, ImageMobject,
+    VGroup, Text, MathTex, Square, RoundedRectangle, Line, Arrow, ImageMobject,
     FadeIn, FadeOut, Write, LaggedStart, GrowFromCenter,
 )
 from manim.constants import RESAMPLING_ALGORITHMS
@@ -29,7 +29,7 @@ def pixel_image(arr: np.ndarray, height: float) -> ImageMobject:
 
 
 def number_grid(values: np.ndarray, cell: float = 0.6, fmt="{:d}", font_size=18,
-                fill_fn=None, text_color_fn=None) -> VGroup:
+                fill_fn=None, text_color_fn=None, tex: bool = False) -> VGroup:
     """Grid of squares with a number in each. fill_fn(v) -> (color, opacity)."""
     rows, cols = values.shape
     cells = VGroup()
@@ -42,7 +42,10 @@ def number_grid(values: np.ndarray, cell: float = 0.6, fmt="{:d}", font_size=18,
                 sq.set_fill(col, op)
             tc = text_color_fn(v) if text_color_fn else INK
             label = fmt.format(int(round(v))) if "d" in fmt else fmt.format(v)
-            num = Text(label.replace("-", "−"), font=FONT, font_size=font_size, color=tc)
+            if tex:
+                num = MathTex(label, font_size=font_size * 1.5, color=tc)
+            else:
+                num = Text(label.replace("-", "−"), font=FONT, font_size=font_size, color=tc)
             num.move_to(sq)
             g = VGroup(sq, num)
             g.move_to(np.array([c * cell, -r * cell, 0]))

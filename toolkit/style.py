@@ -30,7 +30,7 @@ V_FRAME_W, V_FRAME_H = 8.0, 8.0 * 16 / 9
 SAFE_TOP_Y = V_FRAME_H / 2 - 0.08 * V_FRAME_H        # ≈ 5.97
 SAFE_BOTTOM_Y = -V_FRAME_H / 2 + 0.22 * V_FRAME_H    # ≈ -3.98
 SAFE_RIGHT_X = V_FRAME_W / 2 - 0.9                   # keep text left of the buttons
-CAPTION_Y = SAFE_BOTTOM_Y + 0.75
+CAPTION_Y = -4.3                                     # low, just inside the bottom UI band
 
 
 def use_vertical():
